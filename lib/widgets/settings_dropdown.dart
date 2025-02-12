@@ -20,9 +20,11 @@ class SettingsDropdown<T> extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(
-          title,
-          style: TextStyle(fontSize: 16),
+        Expanded(
+          child: Text(
+            title,
+            style: TextStyle(fontSize: 16),
+          ),
         ),
         DropdownButton<T>(
             underline: Container(),
