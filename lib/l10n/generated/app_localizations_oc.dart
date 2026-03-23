@@ -15,7 +15,7 @@ class AppLocalizationsOc extends AppLocalizations {
   String get dailyReminderTitle => 'Enregistratz vòstra jornada !';
 
   @override
-  String get dailyReminderDescription => 'Take your daily log…';
+  String get dailyReminderDescription => 'Remplissez votre journal de bord…';
 
   @override
   String get actionTakePhoto => 'Take photo';
@@ -27,7 +27,7 @@ class AppLocalizationsOc extends AppLocalizations {
   String get flashbacksTitle => 'Retorn enrèire';
 
   @override
-  String get settingsFlashbacksExcludeBadDays => 'Exclude bad days';
+  String get settingsFlashbacksExcludeBadDays => '';
 
   @override
   String get flaskbacksEmpty => 'No Flashbacks Yet…';
