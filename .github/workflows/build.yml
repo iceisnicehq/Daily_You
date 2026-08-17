@@ -1,0 +1,110 @@
+name: build
+
+on:
+  push:
+    # The repository's default branch is master; main is included so the
+    # workflow still fires if the default branch is ever renamed.
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build release APK
+    runs-on: ubuntu-latest
+
+    env:
+      # Secrets cannot be referenced from an `if:` directly, so their presence
+      # is hoisted into the environment first.
+      HAS_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      # Java 17, not a newer JDK. The shared_storage dependency does not pin a
+      # Kotlin jvmTarget, so on JDK 21 its Kotlin compiles to 21 while AGP
+      # compiles its Java to 17 and the build fails on the mismatch.
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+
+      # Pinned to the version pubspec.lock was resolved against, so a new
+      # Flutter release cannot change the build without a commit saying so.
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.44.9
+          channel: stable
+          cache: true
+
+      - name: Fetch dependencies
+        run: flutter pub get
+
+      # Infos are not fatal: the project carries pre-existing lint advice.
+      # Warnings and errors still fail the build.
+      - name: Analyze
+        run: flutter analyze --no-fatal-infos
+
+      - name: Run tests
+        run: flutter test
+
+      # Only runs when the signing secrets are configured, so pull requests
+      # from forks still build.
+      - name: Configure release signing
+        if: env.HAS_KEYSTORE == 'true'
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/keystore.jks
+          {
+            echo "storeFile=keystore.jks"
+            echo "storePassword=$ANDROID_KEYSTORE_PASSWORD"
+            echo "keyAlias=$ANDROID_KEY_ALIAS"
+            echo "keyPassword=$ANDROID_KEY_PASSWORD"
+          } > android/key.properties
+
+      # The project defines two product flavors, so a flavour must be named.
+      # fdroid is the unsigned one and needs no secrets.
+      - name: Build unsigned release APK
+        env:
+          GOOGLE_SERVER_CLIENT_ID: ${{ secrets.GOOGLE_SERVER_CLIENT_ID }}
+        run: >
+          flutter build apk --release --flavor fdroid
+          --dart-define=GOOGLE_SERVER_CLIENT_ID=$GOOGLE_SERVER_CLIENT_ID
+
+      - name: Upload unsigned release APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: daily-you-fdroid-release
+          path: build/app/outputs/flutter-apk/app-fdroid-release.apk
+          if-no-files-found: error
+
+      # Google Drive sign-in only works for a build signed with the certificate
+      # registered against the app's Android OAuth client, which is this one.
+      - name: Build signed release APK
+        if: env.HAS_KEYSTORE == 'true'
+        env:
+          GOOGLE_SERVER_CLIENT_ID: ${{ secrets.GOOGLE_SERVER_CLIENT_ID }}
+        run: >
+          flutter build apk --release --flavor independent
+          --dart-define=GOOGLE_SERVER_CLIENT_ID=$GOOGLE_SERVER_CLIENT_ID
+
+      - name: Upload signed release APK
+        if: env.HAS_KEYSTORE == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: daily-you-independent-release
+          path: build/app/outputs/flutter-apk/app-independent-release.apk
+          if-no-files-found: error
+
+      - name: Remove signing material
+        if: always()
+        run: rm -f android/app/keystore.jks android/key.properties
