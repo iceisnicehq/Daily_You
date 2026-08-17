@@ -6,12 +6,15 @@ import 'package:daily_you/l10n/generated/app_localizations.dart';
 import 'package:daily_you/utils/file_layer.dart';
 import 'package:daily_you/utils/generated/tag_icon_registry.dart';
 import 'package:daily_you/models/entry.dart';
+import 'package:daily_you/models/goal.dart';
+import 'package:daily_you/models/goal_log.dart';
 import 'package:daily_you/models/image.dart';
 import 'package:daily_you/models/tag.dart';
 import 'package:daily_you/models/tag_category.dart';
 import 'package:daily_you/models/template.dart';
 import 'package:daily_you/providers/entries_provider.dart';
 import 'package:daily_you/providers/entry_images_provider.dart';
+import 'package:daily_you/providers/goals_provider.dart';
 import 'package:daily_you/providers/tags_provider.dart';
 import 'package:daily_you/providers/templates_provider.dart';
 import 'package:easy_debounce/easy_debounce.dart';
@@ -108,12 +111,13 @@ class AppDatabase {
 
   Future<void> open() async {
     _database = await openDatabase(_internalPath!,
-        version: 5, onCreate: _createDatabase, onUpgrade: _onUpgrade);
+        version: 6, onCreate: _createDatabase, onUpgrade: _onUpgrade);
 
     await EntriesProvider.instance.load();
     await EntryImagesProvider.instance.load();
     await TemplatesProvider.instance.load();
     await TagsProvider.instance.load();
+    await GoalsProvider.instance.load();
   }
 
   Future<void> close() async {
@@ -333,6 +337,7 @@ CREATE TABLE $imagesTable (
     await _createTagTables(db);
     await _createTemplateTagTable(db);
     await TagsProvider.instance.createDefaultTags();
+    await createGoalTables(db);
 
     await _createWelcomeEntry();
   }
@@ -460,6 +465,46 @@ CREATE TABLE $templateTagsTable (
 ''');
   }
 
+  /// Creates the goal tables. Public and static so the schema can be
+  /// exercised directly by test/goal_schema_test.dart.
+  static Future<void> createGoalTables(Database db) async {
+    await db.execute('''
+CREATE TABLE $goalsTable (
+    ${GoalFields.id} INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    ${GoalFields.name} TEXT NOT NULL,
+    ${GoalFields.icon} TEXT,
+    ${GoalFields.iconType} INTEGER NOT NULL DEFAULT 0,
+    ${GoalFields.color} INTEGER,
+    ${GoalFields.startDate} DATETIME NOT NULL DEFAULT (DATETIME('now')),
+    ${GoalFields.frequencyType} INTEGER NOT NULL DEFAULT 0,
+    ${GoalFields.frequencyValue} INTEGER NOT NULL DEFAULT 7,
+    ${GoalFields.reminderMinutes} INTEGER,
+    ${GoalFields.reminderNote} TEXT,
+    ${GoalFields.status} INTEGER NOT NULL DEFAULT 0,
+    ${GoalFields.sortOrder} INTEGER NOT NULL DEFAULT 0,
+    ${GoalFields.timeCreate} DATETIME NOT NULL DEFAULT (DATETIME('now')),
+    ${GoalFields.timeModified} DATETIME NOT NULL DEFAULT (DATETIME('now'))
+)
+''');
+
+    await db.execute('''
+CREATE TABLE $goalLogsTable (
+    ${GoalLogFields.id} INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    ${GoalLogFields.goalId} INTEGER NOT NULL,
+    ${GoalLogFields.logDate} DATETIME NOT NULL,
+    ${GoalLogFields.timeCreate} DATETIME NOT NULL DEFAULT (DATETIME('now')),
+    FOREIGN KEY (${GoalLogFields.goalId}) REFERENCES $goalsTable (id)
+)
+''');
+
+    // One completion per goal per day. Also the lookup index for the goal
+    // calendar and streak calculations.
+    await db.execute('''
+CREATE UNIQUE INDEX idx_goal_logs_goal_date
+    ON $goalLogsTable (${GoalLogFields.goalId}, ${GoalLogFields.logDate})
+''');
+  }
+
   void _onUpgrade(Database db, int oldVersion, int newVersion) async {
     _database = db;
     // In this case, oldVersion is 1, newVersion is 2
@@ -531,6 +576,9 @@ DROP TABLE old_entries;
     }
     if (oldVersion <= 4) {
       await _createTemplateTagTable(db);
+    }
+    if (oldVersion <= 5) {
+      await createGoalTables(db);
     }
   }
 }
