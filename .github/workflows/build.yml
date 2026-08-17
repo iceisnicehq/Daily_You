@@ -4,9 +4,9 @@ on:
   push:
     # The repository's default branch is master; main is included so the
     # workflow still fires if the default branch is ever renamed.
-    branches: [main, master]
+    branches: [main, master, claude/daily-you-upgrade-d3qteg]
   pull_request:
-    branches: [main, master]
+    branches: [main, master, claude/daily-you-upgrade-d3qteg]
   workflow_dispatch:
 
 jobs:
