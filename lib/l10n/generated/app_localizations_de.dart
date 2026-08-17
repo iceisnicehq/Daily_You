@@ -687,6 +687,73 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get settingsGoogleDriveTitle => 'Google Drive';
+
+  @override
+  String get driveConnect => 'Connect Google Drive';
+
+  @override
+  String get driveDisconnect => 'Disconnect';
+
+  @override
+  String get driveNotConnected => 'Not connected';
+
+  @override
+  String get driveBackupNow => 'Back up now';
+
+  @override
+  String get driveAutoBackupTitle => 'Automatic backup';
+
+  @override
+  String get driveAutoBackupDescription =>
+      'Back up once a day when the app opens';
+
+  @override
+  String get driveRestoreTitle => 'Restore from Drive';
+
+  @override
+  String get driveNoBackups => 'No backups yet';
+
+  @override
+  String driveLastBackup(Object date) {
+    return 'Last backup $date';
+  }
+
+  @override
+  String get driveConnectFailed => 'Could not connect to Google Drive.';
+
+  @override
+  String get driveAppFolderNote =>
+      'Backups are kept in a private folder that only Daily You can read. They do not appear in your Drive.';
+
+  @override
+  String driveDeleteBackupMessage(Object name) {
+    return 'Delete \"$name\" from Google Drive?';
+  }
+
+  @override
+  String get driveUnavailable =>
+      'Google Drive backup is only available on Android.';
+
+  @override
+  String get driveNotConfigured =>
+      'This build was made without a Google client ID, so Drive backup is unavailable.';
+
+  @override
+  String get driveDisconnectMessage =>
+      'Disconnect this account? Backups already in Drive are kept.';
+
+  @override
+  String driveUploadingStatus(Object percent) {
+    return 'Uploading… $percent%';
+  }
+
+  @override
+  String driveDownloadingStatus(Object percent) {
+    return 'Downloading… $percent%';
+  }
+
+  @override
   String get filterTagsTitle => 'Filter';
 
   @override

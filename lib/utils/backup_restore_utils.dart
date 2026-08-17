@@ -10,36 +10,115 @@ import 'package:path/path.dart';
 import 'package:path_provider/path_provider.dart';
 
 class BackupRestoreUtils {
+  /// Name for a new backup archive, stamped with the current time.
+  static String backupFileName() =>
+      "daily_you_backup_${DateTime.now().toIso8601String().replaceAll(':', '-')}.zip";
+
+  /// Builds a backup archive in the temporary directory and returns it.
+  ///
+  /// The archive holds the database file and the image folder, so everything
+  /// stored in the database, goals included, travels with it. Callers own the
+  /// returned file and are responsible for deleting it.
+  static Future<File> createBackupArchive(
+    String fileName,
+    void Function(String) updateStatus, {
+    String Function(String percent)? progressLabel,
+  }) async {
+    final tempDir = await getTemporaryDirectory();
+    final archive = File(join(tempDir.path, fileName));
+
+    await ZipUtils.compress(
+      archive.path,
+      [await AppDatabase.instance.getInternalPath()],
+      [await ImageStorage.instance.getInternalFolder()],
+      onProgress: (percent) {
+        final rounded = "${percent.round()}";
+        updateStatus(progressLabel?.call(rounded) ?? rounded);
+      },
+    );
+
+    return archive;
+  }
+
+  /// Restores the database and images from [archive].
+  ///
+  /// Returns false when the archive holds no database.
+  static Future<bool> restoreFromArchive(
+    File archive,
+    void Function(String) updateStatus, {
+    String Function(String percent)? progressLabel,
+    String? cleanUpLabel,
+  }) async {
+    final tempDir = await getTemporaryDirectory();
+    final restoreFolder = Directory(join(tempDir.path, "Restore"));
+
+    try {
+      await restoreFolder.create(recursive: true);
+      await ZipUtils.extract(archive.path, restoreFolder.path,
+          onProgress: (percent) {
+        final rounded = "${percent.round()}";
+        updateStatus(progressLabel?.call(rounded) ?? rounded);
+      });
+
+      final tempDb = File(join(restoreFolder.path, 'daily_you.db'));
+      if (!await tempDb.exists()) return false;
+
+      // Import database
+      await AppDatabase.instance.close();
+      await File(await AppDatabase.instance.getInternalPath())
+          .writeAsBytes(await tempDb.readAsBytes());
+      await AppDatabase.instance.open();
+      await AppDatabase.instance.updateExternalDatabase();
+
+      // Import images. These will be garbage collected after import
+      if (await Directory(join(restoreFolder.path, "Images")).exists()) {
+        // Also show cleanup status here since images may take awhile
+        if (cleanUpLabel != null) updateStatus(cleanUpLabel);
+        var files = Directory(join(restoreFolder.path, "Images")).list();
+        final internalImagePath = await ImageStorage.instance.getInternalFolder();
+        await for (FileSystemEntity fileEntity in files) {
+          if (fileEntity is File) {
+            await File(join(internalImagePath, basename(fileEntity.path)))
+                .writeAsBytes(await fileEntity.readAsBytes());
+          }
+        }
+        if (ImageStorage.instance.usingExternalLocation()) {
+          await ImageStorage.instance.syncImageFolder(true);
+        }
+      }
+      return true;
+    } finally {
+      if (await restoreFolder.exists()) {
+        await restoreFolder.delete(recursive: true);
+      }
+    }
+  }
+
   static Future<bool> backupToZip(
       BuildContext context, void Function(String) updateStatus) async {
+    final l10n = AppLocalizations.of(context)!;
     bool exportSuccessful = true;
-    var tempDir = await getTemporaryDirectory();
-    final exportedZipName =
-        "daily_you_backup_${DateTime.now().toIso8601String().replaceAll(':', '-')}.zip";
-    final tempExportZipFile = File(join(tempDir.path, exportedZipName));
+    final exportedZipName = backupFileName();
+    File? tempExportZipFile;
 
     try {
       final savePath = await FileLayer.pickDirectory();
       if (savePath == null) return false;
 
       // Create archive
-      updateStatus(AppLocalizations.of(context)!.creatingBackupStatus("0"));
-      await ZipUtils.compress(tempExportZipFile.path, [
-        await AppDatabase.instance.getInternalPath()
-      ], [
-        await ImageStorage.instance.getInternalFolder()
-      ], onProgress: (percent) {
-        updateStatus(AppLocalizations.of(context)!
-            .creatingBackupStatus("${percent.round()}"));
-      });
+      updateStatus(l10n.creatingBackupStatus("0"));
+      tempExportZipFile = await createBackupArchive(
+        exportedZipName,
+        updateStatus,
+        progressLabel: l10n.creatingBackupStatus,
+      );
 
       // Save archive
-      updateStatus(AppLocalizations.of(context)!.tranferStatus("0"));
+      updateStatus(l10n.tranferStatus("0"));
       await FileLayer.copyToExternalLocation(
           tempExportZipFile.path, savePath, exportedZipName,
           onProgress: (percent) {
-        updateStatus(
-            AppLocalizations.of(context)!.tranferStatus("${percent.round()}"));
+        updateStatus(l10n.tranferStatus("${percent.round()}"));
       });
     } catch (e) {
       updateStatus("$e");
@@ -48,8 +127,8 @@ class BackupRestoreUtils {
     }
 
     // Delete temp files
-    updateStatus(AppLocalizations.of(context)!.cleanUpStatus);
-    if (await tempExportZipFile.exists()) {
+    updateStatus(l10n.cleanUpStatus);
+    if (tempExportZipFile != null && await tempExportZipFile.exists()) {
       await tempExportZipFile.delete();
     }
 
@@ -58,11 +137,11 @@ class BackupRestoreUtils {
 
   static Future<bool> restoreFromZip(
       BuildContext context, void Function(String) updateStatus) async {
+    final l10n = AppLocalizations.of(context)!;
     var importSuccessful = true;
     var tempDir = await getTemporaryDirectory();
     final tempZipName = "temp_backup.zip";
     final tempZipFile = File(join(tempDir.path, tempZipName));
-    final restoreFolder = Directory(join(tempDir.path, "Restore"));
 
     try {
       String? archive = await FileLayer.pickFile(
@@ -71,52 +150,20 @@ class BackupRestoreUtils {
       if (archive == null) return false;
 
       // Import archive
-      updateStatus(AppLocalizations.of(context)!.tranferStatus("0"));
+      updateStatus(l10n.tranferStatus("0"));
       await FileLayer.copyFromExternalLocation(
           archive, tempDir.path, tempZipName, onProgress: (percent) {
-        updateStatus(
-            AppLocalizations.of(context)!.tranferStatus("${percent.round()}"));
+        updateStatus(l10n.tranferStatus("${percent.round()}"));
       });
 
       // Restore archive
-      updateStatus(AppLocalizations.of(context)!.restoringBackupStatus("0"));
-      await restoreFolder.create(recursive: true);
-
-      await ZipUtils.extract(tempZipFile.path, restoreFolder.path,
-          onProgress: (percent) {
-        updateStatus(AppLocalizations.of(context)!
-            .restoringBackupStatus("${percent.round()}"));
-      });
-
-      final tempDb = File(join(restoreFolder.path, 'daily_you.db'));
-      if (await tempDb.exists()) {
-        // Import database
-        await AppDatabase.instance.close();
-        await File(await AppDatabase.instance.getInternalPath())
-            .writeAsBytes(await tempDb.readAsBytes());
-        await AppDatabase.instance.open();
-        await AppDatabase.instance.updateExternalDatabase();
-
-        // Import images. These will be garbage collected after import
-        if (await Directory(join(restoreFolder.path, "Images")).exists()) {
-          // Also show cleanup status here since images may take awhile
-          updateStatus(AppLocalizations.of(context)!.cleanUpStatus);
-          var files = Directory(join(restoreFolder.path, "Images")).list();
-          final internalImagePath =
-              await ImageStorage.instance.getInternalFolder();
-          await for (FileSystemEntity fileEntity in files) {
-            if (fileEntity is File) {
-              await File(join(internalImagePath, basename(fileEntity.path)))
-                  .writeAsBytes(await fileEntity.readAsBytes());
-            }
-          }
-          if (ImageStorage.instance.usingExternalLocation()) {
-            await ImageStorage.instance.syncImageFolder(true);
-          }
-        }
-      } else {
-        importSuccessful = false;
-      }
+      updateStatus(l10n.restoringBackupStatus("0"));
+      importSuccessful = await restoreFromArchive(
+        tempZipFile,
+        updateStatus,
+        progressLabel: l10n.restoringBackupStatus,
+        cleanUpLabel: l10n.cleanUpStatus,
+      );
     } catch (e) {
       updateStatus("$e");
       await Future.delayed(Duration(seconds: 5));
@@ -124,12 +171,9 @@ class BackupRestoreUtils {
     }
 
     // Delete temp files
-    updateStatus(AppLocalizations.of(context)!.cleanUpStatus);
+    updateStatus(l10n.cleanUpStatus);
     if (await tempZipFile.exists()) {
       await tempZipFile.delete();
-    }
-    if (await restoreFolder.exists()) {
-      await restoreFolder.delete(recursive: true);
     }
 
     return importSuccessful;

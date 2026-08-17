@@ -7,6 +7,7 @@ import 'package:daily_you/models/entry.dart';
 import 'package:daily_you/models/image.dart';
 import 'package:daily_you/providers/entries_provider.dart';
 import 'package:daily_you/providers/entry_images_provider.dart';
+import 'package:daily_you/providers/goals_provider.dart';
 import 'package:daily_you/time_manager.dart';
 import 'package:daily_you/utils/zip_utils.dart';
 import 'package:daily_you/widgets/mood_icon.dart';
@@ -24,6 +25,9 @@ enum ExportFormat {
 class ExportUtils {
   static Future<bool> exportToMarkdown(
       BuildContext context, Function(String) updateStatus) async {
+    // Read before the first await so the export does not reach back into a
+    // context that may no longer be mounted.
+    final goalsHeading = AppLocalizations.of(context)!.settingsGoalsTitle;
     updateStatus("(1/2) 0%");
 
     String? exportFolder;
@@ -82,6 +86,19 @@ class ExportUtils {
         }
         noteBody.writeln(
             "$moodText${DateFormat.yMMMEd(TimeManager.currentLocale(context)).format(entry.timeCreate)}\n${entry.text}");
+
+        // Goals completed on this day, written as a markdown task list.
+        final completedGoalIds =
+            GoalsProvider.instance.completedGoalIdsForDate(entry.timeCreate);
+        if (completedGoalIds.isNotEmpty) {
+          final completedGoals = GoalsProvider.instance.goals
+              .where((goal) => completedGoalIds.contains(goal.id));
+          noteBody.writeln();
+          noteBody.writeln("## $goalsHeading");
+          for (final goal in completedGoals) {
+            noteBody.writeln("- [x] ${goal.name}");
+          }
+        }
 
         await FileLayer.createFile(tempExportFolder.path,
             "log_$timestamp$indexSuffix.md", utf8.encode(noteBody.toString()),

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:daily_you/config_provider.dart';
@@ -8,6 +9,7 @@ import 'package:daily_you/goal_notification_manager.dart';
 import 'package:daily_you/launch_intent.dart';
 import 'package:daily_you/providers/goals_provider.dart';
 import 'package:daily_you/utils/backup_restore_utils.dart';
+import 'package:daily_you/utils/google_drive_backup.dart';
 import 'package:daily_you/widgets/auth_popup.dart';
 import 'package:flutter/material.dart';
 import 'package:daily_you/l10n/generated/app_localizations.dart';
@@ -102,6 +104,20 @@ class _LaunchPageState extends State<LaunchPage> {
         AppLocalizations.of(context)!.settingsGoalsTitle);
   }
 
+  /// Signs back into Drive silently and backs up if a day has passed. Does
+  /// nothing unless the user turned automatic backup on.
+  Future<void> _runAutomaticDriveBackup() async {
+    try {
+      if (!(ConfigProvider.instance.get(ConfigKey.driveAutoBackup) ?? false)) {
+        return;
+      }
+      if (!await GoogleDriveBackup.instance.restoreSession()) return;
+      await GoogleDriveBackup.instance.backupIfDue();
+    } catch (error, stackTrace) {
+      _logger.info('Automatic Drive backup failed', error, stackTrace);
+    }
+  }
+
   Future _checkDatabaseConnection() async {
     // Prompt unlock before initializing database
     if (await ConfigProvider.instance.get(ConfigKey.requirePassword)) {
@@ -131,6 +147,8 @@ class _LaunchPageState extends State<LaunchPage> {
       // clears them, so re-arm from the goals themselves on every launch.
       await GoalNotificationManager.instance
           .rescheduleAll(GoalsProvider.instance.goals);
+      // Fire and forget, so a slow or absent network never delays startup.
+      unawaited(_runAutomaticDriveBackup());
       await _migrateImagesFromExternalStorage();
       if (ImageStorage.instance.usingExternalLocation()) {
         if (await ImageStorage.instance.hasExternalLocationPermission()) {
