@@ -19,6 +19,7 @@ import 'package:provider/provider.dart';
 import 'package:daily_you/pages/full_screen_text_editor_page.dart';
 import 'package:daily_you/widgets/edit_toolbar.dart';
 import 'package:daily_you/widgets/entry_image_editable_list.dart';
+import 'package:daily_you/widgets/goal_check_list.dart';
 import 'package:easy_debounce/easy_debounce.dart';
 import 'package:flutter/material.dart';
 import 'package:daily_you/l10n/generated/app_localizations.dart';
@@ -262,6 +263,7 @@ class _AddEditEntryPageState extends State<AddEditEntryPage>
                                           _buildMetadataCard(
                                               context, theme, setLocalState),
                                     ),
+                                    GoalCheckList(date: entryDate!),
                                   ],
                                 ),
                               ),
@@ -507,6 +509,8 @@ class _AddEditEntryPageState extends State<AddEditEntryPage>
       month: pickedDate.month,
       day: pickedDate.day,
     );
+    // Rebuild so the goal list follows the entry to its new day.
+    if (mounted) setState(() {});
     await _saveEntry();
   }
 

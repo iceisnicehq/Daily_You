@@ -51,6 +51,14 @@ class GoalsProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  /// Fills the provider from memory instead of the database, so the read-side
+  /// lookups can be tested without opening one.
+  @visibleForTesting
+  void seedForTest({List<Goal> goals = const [], List<GoalLog> logs = const []}) {
+    this.goals = goals;
+    _setGoalLogs(logs);
+  }
+
   // Goal CRUD
 
   Future<Goal> add(Goal goal) async {
@@ -128,6 +136,17 @@ class GoalsProvider with ChangeNotifier {
   /// Active goals that should be offered for completion on [date].
   List<Goal> goalsScheduledForDate(DateTime date) =>
       activeGoals.where((goal) => goal.isScheduledOn(date)).toList();
+
+  /// Active goals to show on a log for [date]: those scheduled that day, plus
+  /// any already completed then. Editing a goal's weekdays afterwards would
+  /// otherwise strand a completion with no way to undo it.
+  List<Goal> goalsForDate(DateTime date) {
+    final completed = completedGoalIdsForDate(date);
+    return activeGoals
+        .where((goal) =>
+            goal.isScheduledOn(date) || completed.contains(goal.id))
+        .toList();
+  }
 
   /// Marks [goalId] complete or incomplete on [date].
   Future<void> setCompleted(int goalId, DateTime date, bool completed) async {

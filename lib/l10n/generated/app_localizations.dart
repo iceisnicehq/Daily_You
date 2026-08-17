@@ -1018,6 +1018,150 @@ abstract class AppLocalizations {
   /// **'Delete \"{name}\"?'**
   String deleteTemplateMessage(Object name);
 
+  /// No description provided for @settingsGoalsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Goals'**
+  String get settingsGoalsTitle;
+
+  /// No description provided for @goalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal'**
+  String get goalLabel;
+
+  /// No description provided for @newGoalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New Goal'**
+  String get newGoalTitle;
+
+  /// No description provided for @editGoalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Goal'**
+  String get editGoalTitle;
+
+  /// No description provided for @goalsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No Goals Yet…'**
+  String get goalsEmpty;
+
+  /// No description provided for @goalStartDateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Start date'**
+  String get goalStartDateLabel;
+
+  /// No description provided for @goalFrequencyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Frequency'**
+  String get goalFrequencyLabel;
+
+  /// No description provided for @goalFrequencyTimesPerWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Times per week'**
+  String get goalFrequencyTimesPerWeek;
+
+  /// No description provided for @goalFrequencySpecificDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Specific days'**
+  String get goalFrequencySpecificDays;
+
+  /// No description provided for @goalTimesPerWeekValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} day a week} other{{count} days a week}}'**
+  String goalTimesPerWeekValue(num count);
+
+  /// No description provided for @goalEveryDayValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Every day'**
+  String get goalEveryDayValue;
+
+  /// No description provided for @goalSpecificDaysEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick at least one day'**
+  String get goalSpecificDaysEmpty;
+
+  /// No description provided for @goalReminderLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder'**
+  String get goalReminderLabel;
+
+  /// No description provided for @goalReminderNoteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder note'**
+  String get goalReminderNoteLabel;
+
+  /// No description provided for @goalReminderNoteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown as the notification message'**
+  String get goalReminderNoteHint;
+
+  /// No description provided for @goalReminderNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get goalReminderNone;
+
+  /// No description provided for @goalArchiveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived Goals'**
+  String get goalArchiveTitle;
+
+  /// No description provided for @goalArchiveAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive'**
+  String get goalArchiveAction;
+
+  /// No description provided for @goalRestoreAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get goalRestoreAction;
+
+  /// No description provided for @goalArchiveMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive \"{name}\"? It will stop appearing in your logs, but its history is kept.'**
+  String goalArchiveMessage(Object name);
+
+  /// No description provided for @goalDeleteMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete \"{name}\"?{count, plural, =0{} =1{ Its 1 completion will also be deleted.} other{ Its {count} completions will also be deleted.}}'**
+  String goalDeleteMessage(num count, Object name);
+
+  /// No description provided for @goalArchiveEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No archived goals'**
+  String get goalArchiveEmpty;
+
+  /// No description provided for @goalCompletionCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} completion} other{{count} completions}}'**
+  String goalCompletionCount(num count);
+
+  /// No description provided for @goalArchivedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived'**
+  String get goalArchivedLabel;
+
   /// No description provided for @filterTagsTitle.
   ///
   /// In en, this message translates to:
