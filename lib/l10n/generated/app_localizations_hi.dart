@@ -551,6 +551,105 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String get settingsGoalsTitle => 'Goals';
+
+  @override
+  String get goalLabel => 'Goal';
+
+  @override
+  String get newGoalTitle => 'New Goal';
+
+  @override
+  String get editGoalTitle => 'Edit Goal';
+
+  @override
+  String get goalsEmpty => 'No Goals Yet…';
+
+  @override
+  String get goalStartDateLabel => 'Start date';
+
+  @override
+  String get goalFrequencyLabel => 'Frequency';
+
+  @override
+  String get goalFrequencyTimesPerWeek => 'Times per week';
+
+  @override
+  String get goalFrequencySpecificDays => 'Specific days';
+
+  @override
+  String goalTimesPerWeekValue(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days a week',
+      one: '$count day a week',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get goalEveryDayValue => 'Every day';
+
+  @override
+  String get goalSpecificDaysEmpty => 'Pick at least one day';
+
+  @override
+  String get goalReminderLabel => 'Reminder';
+
+  @override
+  String get goalReminderNoteLabel => 'Reminder note';
+
+  @override
+  String get goalReminderNoteHint => 'Shown as the notification message';
+
+  @override
+  String get goalReminderNone => 'None';
+
+  @override
+  String get goalArchiveTitle => 'Archived Goals';
+
+  @override
+  String get goalArchiveAction => 'Archive';
+
+  @override
+  String get goalRestoreAction => 'Restore';
+
+  @override
+  String goalArchiveMessage(Object name) {
+    return 'Archive \"$name\"? It will stop appearing in your logs, but its history is kept.';
+  }
+
+  @override
+  String goalDeleteMessage(num count, Object name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: ' Its $count completions will also be deleted.',
+      one: ' Its 1 completion will also be deleted.',
+      zero: '',
+    );
+    return 'Delete \"$name\"?$_temp0';
+  }
+
+  @override
+  String get goalArchiveEmpty => 'No archived goals';
+
+  @override
+  String goalCompletionCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count completions',
+      one: '$count completion',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get goalArchivedLabel => 'Archived';
+
+  @override
   String get filterTagsTitle => 'Filter';
 
   @override
