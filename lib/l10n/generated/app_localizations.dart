@@ -1162,6 +1162,54 @@ abstract class AppLocalizations {
   /// **'Archived'**
   String get goalArchivedLabel;
 
+  /// No description provided for @goalStatLongestStreak.
+  ///
+  /// In en, this message translates to:
+  /// **'Longest streak'**
+  String get goalStatLongestStreak;
+
+  /// No description provided for @goalStatCurrentStreak.
+  ///
+  /// In en, this message translates to:
+  /// **'Current streak'**
+  String get goalStatCurrentStreak;
+
+  /// No description provided for @goalStatSuccessRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Success rate'**
+  String get goalStatSuccessRate;
+
+  /// No description provided for @goalStatTotalCompletions.
+  ///
+  /// In en, this message translates to:
+  /// **'Total completions'**
+  String get goalStatTotalCompletions;
+
+  /// No description provided for @goalStreakWeeks.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} week} other{{count} weeks}}'**
+  String goalStreakWeeks(num count);
+
+  /// No description provided for @goalMonthlyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Completions by month'**
+  String get goalMonthlyTitle;
+
+  /// No description provided for @goalNoCompletionsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No completions yet'**
+  String get goalNoCompletionsYet;
+
+  /// No description provided for @goalStartedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Started {date}'**
+  String goalStartedOn(Object date);
+
   /// No description provided for @filterTagsTitle.
   ///
   /// In en, this message translates to:

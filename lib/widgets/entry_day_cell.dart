@@ -8,13 +8,13 @@ import 'package:daily_you/pages/edit_entry_page.dart';
 import 'package:daily_you/pages/entry_timeline_page.dart';
 import 'package:daily_you/providers/entries_provider.dart';
 import 'package:daily_you/time_manager.dart';
+import 'package:daily_you/utils/entry_navigation.dart';
 import 'package:daily_you/utils/tag_visuals.dart';
 import 'package:daily_you/widgets/local_image_loader.dart';
 import 'package:daily_you/widgets/tag_icon_glyph.dart';
 import 'package:flutter/material.dart';
 import 'package:daily_you/widgets/mood_icon.dart';
 import 'package:provider/provider.dart';
-import 'package:daily_you/pages/entries_list_page.dart';
 
 class EntryDayCell extends StatelessWidget {
   final DateTime date;
@@ -278,16 +278,7 @@ class EntryDayCell extends StatelessWidget {
       return MergeSemantics(
           child: GestureDetector(
         onTap: () async {
-          if (isMulti) {
-            await EntryTimelinePage.pushForDay(context, date);
-          } else {
-            await Navigator.of(context).push(MaterialPageRoute(
-              allowSnapshotting: false,
-              builder: (context) => EntriesListPage(
-                  index: entriesProvider.getIndexOfEntry(firstEntry!.id!),
-                  getEntries: () => entriesProvider.entries),
-            ));
-          }
+          await openLogForDate(context, date, entries: entries);
         },
         onLongPress: () => _showPopupMenu(context, entriesProvider),
         child: SizedBox(
@@ -388,14 +379,7 @@ class EntryDayCell extends StatelessWidget {
           child: GestureDetector(
               behavior: HitTestBehavior.translucent,
               onTap: () async {
-                await Navigator.of(context).push(MaterialPageRoute(
-                  allowSnapshotting: false,
-                  builder: (context) => AddEditEntryPage(
-                    overrideCreateDate:
-                        TimeManager.currentTimeOnDifferentDate(date)
-                            .copyWith(isUtc: false),
-                  ),
-                ));
+                await openLogForDate(context, date, entries: entries);
               },
               onLongPress: () => _showPopupMenu(context, entriesProvider),
               child: SizedBox(
