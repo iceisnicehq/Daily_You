@@ -1,6 +1,7 @@
 import 'package:daily_you/l10n/generated/app_localizations.dart';
 import 'package:daily_you/models/goal.dart';
 import 'package:daily_you/pages/edit_goal_page.dart';
+import 'package:daily_you/pages/goal_detail_page.dart';
 import 'package:daily_you/pages/settings/goals_archive_page.dart';
 import 'package:daily_you/providers/goals_provider.dart';
 import 'package:daily_you/time_manager.dart';
@@ -16,6 +17,13 @@ class GoalsSettings extends StatelessWidget {
     await Navigator.of(context).push(MaterialPageRoute(
       allowSnapshotting: false,
       builder: (context) => AddEditGoalPage(goal: goal),
+    ));
+  }
+
+  Future<void> _openDetail(BuildContext context, Goal goal) async {
+    await Navigator.of(context).push(MaterialPageRoute(
+      allowSnapshotting: false,
+      builder: (context) => GoalDetailPage(goalId: goal.id!),
     ));
   }
 
@@ -88,7 +96,7 @@ class GoalsSettings extends StatelessWidget {
                   goal: goal,
                   dragIndex: index,
                   completions: provider.completionCountForGoal(goal.id!),
-                  onTap: () => _openEditor(context, goal),
+                  onTap: () => _openDetail(context, goal),
                   onEdit: () => _openEditor(context, goal),
                 );
               },

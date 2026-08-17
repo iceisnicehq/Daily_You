@@ -651,6 +651,40 @@ class AppLocalizationsVi extends AppLocalizations {
   String get goalArchivedLabel => 'Archived';
 
   @override
+  String get goalStatLongestStreak => 'Longest streak';
+
+  @override
+  String get goalStatCurrentStreak => 'Current streak';
+
+  @override
+  String get goalStatSuccessRate => 'Success rate';
+
+  @override
+  String get goalStatTotalCompletions => 'Total completions';
+
+  @override
+  String goalStreakWeeks(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count weeks',
+      one: '$count week',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get goalMonthlyTitle => 'Completions by month';
+
+  @override
+  String get goalNoCompletionsYet => 'No completions yet';
+
+  @override
+  String goalStartedOn(Object date) {
+    return 'Started $date';
+  }
+
+  @override
   String get filterTagsTitle => 'Filter';
 
   @override
