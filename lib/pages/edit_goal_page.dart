@@ -1,6 +1,9 @@
+import 'dart:io';
+
 import 'package:daily_you/config_provider.dart';
 import 'package:daily_you/l10n/generated/app_localizations.dart';
 import 'package:daily_you/models/goal.dart';
+import 'package:daily_you/notification_manager.dart';
 import 'package:daily_you/models/tag_icon_type.dart';
 import 'package:daily_you/providers/goals_provider.dart';
 import 'package:daily_you/time_manager.dart';
@@ -200,6 +203,24 @@ class _AddEditGoalPageState extends State<AddEditGoalPage> {
     );
     if (picked != null) {
       setState(() => _startDate = picked);
+    }
+  }
+
+  /// Turning a reminder on needs notification and exact-alarm permission, so
+  /// the switch only moves once the user has granted them.
+  Future<void> _setReminderEnabled(bool enabled) async {
+    if (!enabled) {
+      setState(() => _reminderMinutes = null);
+      return;
+    }
+
+    if (Platform.isAndroid &&
+        !await NotificationManager.instance.hasNotificationPermission()) {
+      return;
+    }
+
+    if (mounted) {
+      setState(() => _reminderMinutes = _defaultReminderMinutes);
     }
   }
 
@@ -495,9 +516,7 @@ class _AddEditGoalPageState extends State<AddEditGoalPage> {
                 ),
                 Switch(
                   value: hasReminder,
-                  onChanged: (enabled) => setState(() {
-                    _reminderMinutes = enabled ? _defaultReminderMinutes : null;
-                  }),
+                  onChanged: (enabled) => _setReminderEnabled(enabled),
                 ),
               ],
             ),

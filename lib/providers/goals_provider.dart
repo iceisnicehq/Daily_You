@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:daily_you/database/app_database.dart';
 import 'package:daily_you/database/goal_dao.dart';
 import 'package:daily_you/database/goal_log_dao.dart';
+import 'package:daily_you/goal_notification_manager.dart';
 import 'package:daily_you/models/goal.dart';
 import 'package:daily_you/models/goal_log.dart';
 import 'package:flutter/material.dart';
@@ -68,6 +69,9 @@ class GoalsProvider with ChangeNotifier {
     final goalWithId = await GoalDao.add(goal.copy(sortOrder: nextOrder));
     goals = [...goals, goalWithId];
     await AppDatabase.instance.updateExternalDatabase();
+    // Reminders are armed here rather than at the call sites so no edit path
+    // can leave a goal's alarm out of step with its schedule.
+    await GoalNotificationManager.instance.schedule(goalWithId);
     notifyListeners();
     return goalWithId;
   }
@@ -78,6 +82,9 @@ class GoalsProvider with ChangeNotifier {
       for (final existing in goals) existing.id == goal.id ? goal : existing
     ];
     await AppDatabase.instance.updateExternalDatabase();
+    // Also clears the alarm when the reminder was removed or the goal was
+    // archived, since neither yields a next reminder time.
+    await GoalNotificationManager.instance.schedule(goal);
     notifyListeners();
   }
 
@@ -88,6 +95,7 @@ class GoalsProvider with ChangeNotifier {
     await GoalDao.remove(goal.id!);
     goals = goals.where((existing) => existing.id != goal.id).toList();
     await AppDatabase.instance.updateExternalDatabase();
+    await GoalNotificationManager.instance.cancel(goal.id!);
     notifyListeners();
   }
 

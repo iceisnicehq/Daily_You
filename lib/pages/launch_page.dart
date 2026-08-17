@@ -4,7 +4,9 @@ import 'package:daily_you/config_provider.dart';
 import 'package:daily_you/database/app_database.dart';
 import 'package:daily_you/database/image_storage.dart';
 import 'package:daily_you/device_info_service.dart';
+import 'package:daily_you/goal_notification_manager.dart';
 import 'package:daily_you/launch_intent.dart';
+import 'package:daily_you/providers/goals_provider.dart';
 import 'package:daily_you/utils/backup_restore_utils.dart';
 import 'package:daily_you/widgets/auth_popup.dart';
 import 'package:flutter/material.dart';
@@ -93,6 +95,11 @@ class _LaunchPageState extends State<LaunchPage> {
     if (!mounted) return;
     await prefs.setString('onThisDayNotificationDescription',
         AppLocalizations.of(context)!.settingsOnThisDayDescription);
+    if (!mounted) return;
+    // Goal reminders take their title and body from the goal itself, so only
+    // the notification channel's name needs translating here.
+    await prefs.setString('goalReminderChannelName',
+        AppLocalizations.of(context)!.settingsGoalsTitle);
   }
 
   Future _checkDatabaseConnection() async {
@@ -120,6 +127,10 @@ class _LaunchPageState extends State<LaunchPage> {
     }
 
     if (initialized) {
+      // Alarms survive reboots on their own, but not an app update that
+      // clears them, so re-arm from the goals themselves on every launch.
+      await GoalNotificationManager.instance
+          .rescheduleAll(GoalsProvider.instance.goals);
       await _migrateImagesFromExternalStorage();
       if (ImageStorage.instance.usingExternalLocation()) {
         if (await ImageStorage.instance.hasExternalLocationPermission()) {
