@@ -1210,6 +1210,114 @@ abstract class AppLocalizations {
   /// **'Started {date}'**
   String goalStartedOn(Object date);
 
+  /// No description provided for @settingsGoogleDriveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Drive'**
+  String get settingsGoogleDriveTitle;
+
+  /// No description provided for @driveConnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect Google Drive'**
+  String get driveConnect;
+
+  /// No description provided for @driveDisconnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect'**
+  String get driveDisconnect;
+
+  /// No description provided for @driveNotConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Not connected'**
+  String get driveNotConnected;
+
+  /// No description provided for @driveBackupNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Back up now'**
+  String get driveBackupNow;
+
+  /// No description provided for @driveAutoBackupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic backup'**
+  String get driveAutoBackupTitle;
+
+  /// No description provided for @driveAutoBackupDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Back up once a day when the app opens'**
+  String get driveAutoBackupDescription;
+
+  /// No description provided for @driveRestoreTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore from Drive'**
+  String get driveRestoreTitle;
+
+  /// No description provided for @driveNoBackups.
+  ///
+  /// In en, this message translates to:
+  /// **'No backups yet'**
+  String get driveNoBackups;
+
+  /// No description provided for @driveLastBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Last backup {date}'**
+  String driveLastBackup(Object date);
+
+  /// No description provided for @driveConnectFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not connect to Google Drive.'**
+  String get driveConnectFailed;
+
+  /// No description provided for @driveAppFolderNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Backups are kept in a private folder that only Daily You can read. They do not appear in your Drive.'**
+  String get driveAppFolderNote;
+
+  /// No description provided for @driveDeleteBackupMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete \"{name}\" from Google Drive?'**
+  String driveDeleteBackupMessage(Object name);
+
+  /// No description provided for @driveUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Drive backup is only available on Android.'**
+  String get driveUnavailable;
+
+  /// No description provided for @driveNotConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'This build was made without a Google client ID, so Drive backup is unavailable.'**
+  String get driveNotConfigured;
+
+  /// No description provided for @driveDisconnectMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect this account? Backups already in Drive are kept.'**
+  String get driveDisconnectMessage;
+
+  /// No description provided for @driveUploadingStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading… {percent}%'**
+  String driveUploadingStatus(Object percent);
+
+  /// No description provided for @driveDownloadingStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading… {percent}%'**
+  String driveDownloadingStatus(Object percent);
+
   /// No description provided for @filterTagsTitle.
   ///
   /// In en, this message translates to:

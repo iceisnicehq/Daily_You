@@ -70,6 +70,9 @@ class ConfigKey {
   static const String statsRange = "statsRange";
   static const String statsSubject = "statsSubject";
   static const String tagPickerSortMode = "tagPickerSortMode";
+  static const String driveBackupAccount = "driveBackupAccount";
+  static const String driveAutoBackup = "driveAutoBackup";
+  static const String driveLastBackup = "driveLastBackup";
   // Secure Configuration Values
   static const String requirePassword = "requirePassword";
   static const String biometricUnlock = "biometricUnlock";
@@ -153,6 +156,9 @@ class ConfigProvider with ChangeNotifier {
     ConfigKey.statsRange: 'allTime',
     ConfigKey.statsSubject: 'mood',
     ConfigKey.tagPickerSortMode: 'manual',
+    ConfigKey.driveBackupAccount: null,
+    ConfigKey.driveAutoBackup: false,
+    ConfigKey.driveLastBackup: null,
   };
 
   final Map<String, dynamic> _secureConfig = {

@@ -1,3 +1,6 @@
+import 'dart:io';
+
+import 'package:daily_you/pages/settings/drive_backup_settings.dart';
 import 'package:daily_you/utils/backup_restore_utils.dart';
 import 'package:daily_you/utils/import_utils.dart';
 import 'package:daily_you/utils/export_utils.dart';
@@ -286,6 +289,16 @@ class _BackupRestoreSettingsState extends State<BackupRestoreSettings> {
               onPressed: () async {
                 await _showRestoreWarning();
               }),
+          if (Platform.isAndroid)
+            SettingsIconAction(
+                title: AppLocalizations.of(context)!.settingsGoogleDriveTitle,
+                icon: Icon(Icons.cloud_rounded),
+                onPressed: () async {
+                  await Navigator.of(context).push(MaterialPageRoute(
+                    allowSnapshotting: false,
+                    builder: (context) => const DriveBackupSettings(),
+                  ));
+                }),
           Padding(
             padding: const EdgeInsets.only(left: 8.0, right: 8.0),
             child: Divider(),

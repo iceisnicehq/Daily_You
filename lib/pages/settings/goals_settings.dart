@@ -141,7 +141,6 @@ class GoalListRow extends StatelessWidget {
     }
 
     return Material(
-      key: key,
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
